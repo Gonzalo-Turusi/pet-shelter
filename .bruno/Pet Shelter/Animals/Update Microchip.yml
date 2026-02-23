@@ -1,0 +1,27 @@
+info:
+  name: Update Microchip
+  type: http
+  seq: 11
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/animals/:animalId/microchip"
+  params:
+    - name: animalId
+      value: a741a591-55ae-4315-abe4-218e9b4970f6
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "brand": "PetID",
+        "id": "982000123456789",
+        "installedAt": "2024-06-01T10:00:00Z"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

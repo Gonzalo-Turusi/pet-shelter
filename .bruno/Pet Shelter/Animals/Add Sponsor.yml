@@ -1,0 +1,26 @@
+info:
+  name: Add Sponsor
+  type: http
+  seq: 12
+
+http:
+  method: POST
+  url: "{{baseUrl}}/animals/:animalId/sponsors"
+  params:
+    - name: animalId
+      value: 12d03301-d41e-40e2-96e7-01beda7dde5b
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "sponsorId": "00000000-0000-0000-0000-000000000003",
+        "startedAt": "2025-01-15T09:00:00Z"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

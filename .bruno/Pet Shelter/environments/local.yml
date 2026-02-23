@@ -1,0 +1,12 @@
+name: local
+variables:
+  - name: baseUrl
+    value: http://localhost:5000
+    enabled: true
+    secret: false
+    type: text
+  - name: eventEchoUrl
+    value: http://localhost:5001
+    enabled: true
+    secret: false
+    type: text

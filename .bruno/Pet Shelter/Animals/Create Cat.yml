@@ -1,0 +1,26 @@
+info:
+  name: Create Cat
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{baseUrl}}/animals/cat"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Luna",
+        "breed": 1,
+        "birthDate": "2023-01-10",
+        "description": "Indoor cat",
+        "neutered": true,
+        "indoorOnly": true
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

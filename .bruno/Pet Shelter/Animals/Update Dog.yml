@@ -1,0 +1,30 @@
+info:
+  name: Update Dog
+  type: http
+  seq: 7
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/animals/:animalId/dog"
+  params:
+    - name: animalId
+      value: ""
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Max Updated",
+        "breed": 1,
+        "birthDate": "2022-05-15",
+        "description": "Updated description",
+        "neutered": true,
+        "trainingLevel": "Advanced"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

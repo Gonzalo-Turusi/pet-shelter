@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PetsRegistry.Api/PetsRegistry.Api.csproj" />
+    <Project Path="src/PetsRegistry.Application/PetsRegistry.Application.csproj" />
+    <Project Path="src/PetsRegistry.Domain/PetsRegistry.Domain.csproj" />
+    <Project Path="src/PetsRegistry.Infrastructure/PetsRegistry.Infrastructure.csproj" />
+  </Folder>
+</Solution>

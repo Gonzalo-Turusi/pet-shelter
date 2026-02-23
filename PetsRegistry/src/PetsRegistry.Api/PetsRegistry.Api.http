@@ -1,0 +1,6 @@
+@PetsRegistry.Api_HostAddress = http://localhost:5048
+
+GET {{PetsRegistry.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

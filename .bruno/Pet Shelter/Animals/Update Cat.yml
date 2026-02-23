@@ -1,0 +1,30 @@
+info:
+  name: Update Cat
+  type: http
+  seq: 8
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/animals/:animalId/cat"
+  params:
+    - name: animalId
+      value: ""
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Luna Updated",
+        "breed": 1,
+        "birthDate": "2023-01-10",
+        "description": "Updated description",
+        "neutered": true,
+        "indoorOnly": true
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

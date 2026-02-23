@@ -1,0 +1,26 @@
+info:
+  name: Create Dog
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/animals/dog"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Max",
+        "breed": 1,
+        "birthDate": "2022-05-15",
+        "description": "Friendly husky",
+        "neutered": true,
+        "trainingLevel": 1
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

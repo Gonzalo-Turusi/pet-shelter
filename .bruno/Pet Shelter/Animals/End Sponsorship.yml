@@ -1,0 +1,28 @@
+info:
+  name: End Sponsorship
+  type: http
+  seq: 13
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/animals/:animalId/sponsors/:sponsorId/end"
+  params:
+    - name: animalId
+      value: 46f86e9d-bd05-449d-96c1-516132ea590a
+      type: path
+    - name: sponsorId
+      value: 00000000-0000-0000-0000-000000000002
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "endedAt": "2025-02-22T12:00:00Z"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
