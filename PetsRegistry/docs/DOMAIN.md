@@ -121,13 +121,15 @@ classDiagram
 
 ---
 
-## Domain Events (Future)
+## Domain Events
 
-When integrated with Azure Service Bus:
+Published via transactional outbox to RabbitMQ (exchange `animal-events`):
 - `AnimalRegistered`
 - `AnimalInfoUpdated`
 - `AnimalStatusChanged`
 - `AnimalOwnerChanged`
+
+Consumed: `AdoptionCompleted` (from ShelterAdoption); on persistent failure we publish `AdoptionCompletedFailed`.
 
 ---
 

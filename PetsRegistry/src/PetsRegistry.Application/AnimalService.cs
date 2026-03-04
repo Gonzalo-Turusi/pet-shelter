@@ -1,5 +1,5 @@
+using System.Text.Json;
 using PetShelter.Contracts.Events;
-using PetShelter.Contracts.Messaging;
 using PetsRegistry.Application.Dto;
 using PetsRegistry.Domain.Entities;
 using PetsRegistry.Domain.Status;
@@ -10,12 +10,10 @@ namespace PetsRegistry.Application;
 public class AnimalService
 {
     private readonly IAnimalRepository _repository;
-    private readonly IEventPublisher _eventPublisher;
 
-    public AnimalService(IAnimalRepository repository, IEventPublisher eventPublisher)
+    public AnimalService(IAnimalRepository repository)
     {
         _repository = repository;
-        _eventPublisher = eventPublisher;
     }
 
     public async Task<AnimalResponse?> GetByIdAsync(Guid id, CancellationToken ct = default)
@@ -40,7 +38,18 @@ public class AnimalService
         var dog = new Dog(
             id, request.Name, request.Breed, request.BirthDate, status, microchip,
             null, request.Description, request.PhotoUrl, request.Neutered, request.TrainingLevel);
-        await _repository.AddAsync(dog, ct);
+        var evt = new AnimalRegisteredEvent(
+            EventId: Guid.NewGuid(),
+            OccurredAt: DateTime.UtcNow,
+            AnimalId: id.Value,
+            Name: dog.Name,
+            Species: "Dog",
+            Breed: dog.Breed.ToString(),
+            BirthDate: dog.BirthDate,
+            Description: dog.Description,
+            PhotoUrl: dog.PhotoUrl);
+        var payload = JsonSerializer.Serialize(evt);
+        await _repository.AddWithOutboxAsync(dog, new OutboxEntry("AnimalRegistered", payload), ct);
         return ToResponse(dog);
     }
 
@@ -52,7 +61,18 @@ public class AnimalService
         var cat = new Cat(
             id, request.Name, request.Breed, request.BirthDate, status, microchip,
             null, request.Description, request.PhotoUrl, request.Neutered, request.IndoorOnly);
-        await _repository.AddAsync(cat, ct);
+        var evt = new AnimalRegisteredEvent(
+            EventId: Guid.NewGuid(),
+            OccurredAt: DateTime.UtcNow,
+            AnimalId: id.Value,
+            Name: cat.Name,
+            Species: "Cat",
+            Breed: cat.Breed.ToString(),
+            BirthDate: cat.BirthDate,
+            Description: cat.Description,
+            PhotoUrl: cat.PhotoUrl);
+        var payload = JsonSerializer.Serialize(evt);
+        await _repository.AddWithOutboxAsync(cat, new OutboxEntry("AnimalRegistered", payload), ct);
         return ToResponse(cat);
     }
 
@@ -64,7 +84,18 @@ public class AnimalService
         var bird = new Bird(
             id, request.Name, request.Breed, request.BirthDate, status, microchip,
             null, request.Description, request.PhotoUrl, request.CageRequirements);
-        await _repository.AddAsync(bird, ct);
+        var evt = new AnimalRegisteredEvent(
+            EventId: Guid.NewGuid(),
+            OccurredAt: DateTime.UtcNow,
+            AnimalId: id.Value,
+            Name: bird.Name,
+            Species: "Bird",
+            Breed: bird.Breed.ToString(),
+            BirthDate: bird.BirthDate,
+            Description: bird.Description,
+            PhotoUrl: bird.PhotoUrl);
+        var payload = JsonSerializer.Serialize(evt);
+        await _repository.AddWithOutboxAsync(bird, new OutboxEntry("AnimalRegistered", payload), ct);
         return ToResponse(bird);
     }
 
@@ -116,7 +147,6 @@ public class AnimalService
 
         var newStatus = request.ToDomainStatus();
         animal.ChangeStatus(newStatus);
-        await _repository.UpdateAsync(animal, ct);
 
         var evt = new AnimalStatusChangedEvent(
             EventType: "AnimalStatusChanged",
@@ -128,7 +158,9 @@ public class AnimalService
             NewStatusType: newStatus.Type,
             NewOwnerId: animal.CurrentOwnerId?.Value,
             EndedSponsorIds: endedSponsorIds?.Count > 0 ? endedSponsorIds : null);
-        await _eventPublisher.PublishAsync(AnimalEventsConstants.ExchangeName, AnimalEventsConstants.StatusChangedRoutingKey, evt, ct);
+        var payload = JsonSerializer.Serialize(evt);
+        var outboxEntry = new OutboxEntry("AnimalStatusChanged", payload);
+        await _repository.UpdateWithOutboxAsync(animal, outboxEntry, ct);
 
         return ToResponse(animal);
     }

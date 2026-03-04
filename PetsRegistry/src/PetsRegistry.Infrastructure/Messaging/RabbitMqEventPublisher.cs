@@ -34,19 +34,25 @@ public class RabbitMqEventPublisher : IEventPublisher, IDisposable
             _connection = factory.CreateConnection();
             _channel = _connection.CreateModel();
             _channel.ExchangeDeclare(_settings.AnimalEventsExchange, ExchangeType.Topic, durable: true);
+            _channel.ExchangeDeclare(AdoptionEventsConstants.ExchangeName, ExchangeType.Topic, durable: true);
             return _channel;
         }
     }
 
     public Task PublishAsync<T>(string topic, string routingKey, T payload, CancellationToken ct = default) where T : class
     {
-        var channel = GetChannel();
         var json = JsonSerializer.Serialize(payload);
-        var body = Encoding.UTF8.GetBytes(json);
+        return PublishRawAsync(topic, routingKey, json, ct);
+    }
+
+    public Task PublishRawAsync(string exchange, string routingKey, string jsonPayload, CancellationToken ct = default)
+    {
+        var channel = GetChannel();
+        var body = Encoding.UTF8.GetBytes(jsonPayload);
         var props = channel.CreateBasicProperties();
         props.ContentType = "application/json";
         props.Persistent = true;
-        channel.BasicPublish(exchange: topic, routingKey: routingKey, basicProperties: props, body: body);
+        channel.BasicPublish(exchange, routingKey, props, body);
         return Task.CompletedTask;
     }
 

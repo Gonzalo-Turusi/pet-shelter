@@ -18,5 +18,6 @@ public static class EndpointRegistration
         app.MapChangeStatus();
         app.MapAddSponsor();
         app.MapEndSponsorship();
+        app.MapSimulateAdoptionFailure();
     }
 }

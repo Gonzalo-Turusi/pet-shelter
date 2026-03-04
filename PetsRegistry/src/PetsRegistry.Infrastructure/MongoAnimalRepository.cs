@@ -2,16 +2,21 @@ using Microsoft.Extensions.Options;
 using MongoDB.Driver;
 using PetsRegistry.Application;
 using PetsRegistry.Domain.Entities;
+using PetsRegistry.Infrastructure.Outbox;
 using PetsRegistry.Infrastructure.Persistence;
 
 namespace PetsRegistry.Infrastructure;
 
 public class MongoAnimalRepository : IAnimalRepository
 {
+    private readonly IMongoClient _mongoClient;
     private readonly IMongoCollection<AnimalDocument> _collection;
+    private readonly IOutboxWriter _outboxWriter;
 
-    public MongoAnimalRepository(IMongoClient mongoClient, IOptions<MongoDbSettings> settings)
+    public MongoAnimalRepository(IMongoClient mongoClient, IOptions<MongoDbSettings> settings, IOutboxWriter outboxWriter)
     {
+        _mongoClient = mongoClient;
+        _outboxWriter = outboxWriter;
         var database = mongoClient.GetDatabase(settings.Value.DatabaseName);
         _collection = database.GetCollection<AnimalDocument>("animals");
     }
@@ -48,10 +53,46 @@ public class MongoAnimalRepository : IAnimalRepository
         await _collection.InsertOneAsync(doc, cancellationToken: ct);
     }
 
+    public async Task AddWithOutboxAsync(Animal animal, OutboxEntry outboxEntry, CancellationToken ct = default)
+    {
+        var doc = AnimalDocumentMapper.ToDocument(animal);
+        using var session = await _mongoClient.StartSessionAsync(null, ct);
+        session.StartTransaction();
+        try
+        {
+            await _collection.InsertOneAsync(session, doc, null, ct);
+            await _outboxWriter.AddEntryAsync(outboxEntry, session, ct);
+            await session.CommitTransactionAsync(ct);
+        }
+        catch
+        {
+            await session.AbortTransactionAsync(ct);
+            throw;
+        }
+    }
+
     public async Task UpdateAsync(Animal animal, CancellationToken ct = default)
     {
         var doc = AnimalDocumentMapper.ToDocument(animal);
         await _collection.ReplaceOneAsync(x => x.Id == doc.Id, doc, cancellationToken: ct);
+    }
+
+    public async Task UpdateWithOutboxAsync(Animal animal, OutboxEntry outboxEntry, CancellationToken ct = default)
+    {
+        var doc = AnimalDocumentMapper.ToDocument(animal);
+        using var session = await _mongoClient.StartSessionAsync(null, ct);
+        session.StartTransaction();
+        try
+        {
+            await _collection.ReplaceOneAsync(session, x => x.Id == doc.Id, doc, cancellationToken: ct);
+            await _outboxWriter.AddEntryAsync(outboxEntry, session, ct);
+            await session.CommitTransactionAsync(ct);
+        }
+        catch
+        {
+            await session.AbortTransactionAsync(ct);
+            throw;
+        }
     }
 
     private static FilterDefinition<AnimalDocument> BuildFilter(AnimalFilter filter)
