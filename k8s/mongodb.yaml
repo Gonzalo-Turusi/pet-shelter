@@ -1,0 +1,85 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongodb
+  namespace: pet-shelter
+spec:
+  clusterIP: None
+  selector:
+    app: mongodb
+  ports:
+  - name: mongo
+    port: 27017
+    targetPort: 27017
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mongodb
+  namespace: pet-shelter
+spec:
+  serviceName: mongodb
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mongodb
+  template:
+    metadata:
+      labels:
+        app: mongodb
+    spec:
+      containers:
+      - name: mongodb
+        image: mongo:7
+        command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+        ports:
+        - containerPort: 27017
+          name: mongo
+        volumeMounts:
+        - name: data
+          mountPath: /data/db
+
+        readinessProbe:
+          exec:
+            command:
+            - /bin/sh
+            - -lc
+            - >
+              mongosh --quiet --eval "
+              const host='mongodb-0.mongodb.pet-shelter.svc.cluster.local:27017';
+              try {
+                rs.status();
+              } catch (e) {
+                try {
+                  rs.initiate({_id:'rs0', members:[{_id:0, host:host}]});
+                } catch (e2) {
+                  if (e2.codeName !== 'AlreadyInitialized') throw e2;
+                }
+              }
+              const st = rs.status();
+              const me = st.members.find(m => m.name === host) || st.members[0];
+              quit(me.stateStr === 'PRIMARY' ? 0 : 1);
+              "
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          timeoutSeconds: 10
+
+        livenessProbe:
+          exec:
+            command:
+            - mongosh
+            - --quiet
+            - --eval
+            - "db.adminCommand('ping').ok ? 0 : 1"
+          initialDelaySeconds: 20
+          periodSeconds: 10
+          timeoutSeconds: 5
+
+  volumeClaimTemplates:
+  - metadata:
+      name: data
+    spec:
+      accessModes: ["ReadWriteOnce"]
+      resources:
+        requests:
+          storage: 2Gi

@@ -1,0 +1,91 @@
+# Gateway alternativo al Ingress: escucha en NodePort 30880 para no depender del puerto 80
+# ni del port-forward. Acceso: http://localhost:30880/petsregistry/..., etc.
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pet-shelter-gateway-config
+  namespace: pet-shelter
+data:
+  nginx.conf: |
+    events { worker_connections 1024; }
+    http {
+      server {
+        listen 8080;
+        server_name _;
+        # PetsRegistry: /petsregistry/* -> backend sin prefijo
+        location /petsregistry/ {
+          proxy_pass http://petsregistry-api/;
+          proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto $scheme;
+        }
+        location = /petsregistry { return 302 /petsregistry/; }
+        # ShelterAdoption
+        location /shelteradoption/ {
+          proxy_pass http://shelteradoption-api/;
+          proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto $scheme;
+        }
+        location = /shelteradoption { return 302 /shelteradoption/; }
+        # EventEcho
+        location /eventecho/ {
+          proxy_pass http://eventecho-api/;
+          proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto $scheme;
+        }
+        location = /eventecho { return 302 /eventecho/; }
+        location / { return 404; }
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pet-shelter-gateway
+  namespace: pet-shelter
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pet-shelter-gateway
+  template:
+    metadata:
+      labels:
+        app: pet-shelter-gateway
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:alpine
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080
+        volumeMounts:
+        - name: config
+          mountPath: /etc/nginx/nginx.conf
+          subPath: nginx.conf
+          readOnly: true
+      volumes:
+      - name: config
+        configMap:
+          name: pet-shelter-gateway-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pet-shelter-gateway
+  namespace: pet-shelter
+spec:
+  selector:
+    app: pet-shelter-gateway
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+    nodePort: 30880
+  type: NodePort
