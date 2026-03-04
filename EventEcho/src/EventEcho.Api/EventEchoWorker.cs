@@ -27,11 +27,13 @@ public class EventEchoWorker : BackgroundService
 {
     private readonly RabbitMqSettings _settings;
     private readonly EventStore _store;
+    private readonly ILogger<EventEchoWorker> _logger;
 
-    public EventEchoWorker(IOptions<RabbitMqSettings> options, EventStore store)
+    public EventEchoWorker(IOptions<RabbitMqSettings> options, EventStore store, ILogger<EventEchoWorker> logger)
     {
         _settings = options.Value;
         _store = store;
+        _logger = logger;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -48,7 +50,8 @@ public class EventEchoWorker : BackgroundService
         using var channel = connection.CreateModel();
         channel.ExchangeDeclare(AnimalEventsConstants.ExchangeName, ExchangeType.Topic, durable: true);
         channel.QueueDeclare(_settings.QueueName, durable: true, exclusive: false, autoDelete: false);
-        channel.QueueBind(_settings.QueueName, AnimalEventsConstants.ExchangeName, "animal.status.changed");
+        channel.QueueBind(_settings.QueueName, AnimalEventsConstants.ExchangeName, AnimalEventsConstants.RegisteredRoutingKey);
+        channel.QueueBind(_settings.QueueName, AnimalEventsConstants.ExchangeName, AnimalEventsConstants.StatusChangedRoutingKey);
 
         var consumer = new EventingBasicConsumer(channel);
         consumer.Received += (_, ea) =>
@@ -57,12 +60,17 @@ public class EventEchoWorker : BackgroundService
             {
                 var body = ea.Body.ToArray();
                 var json = Encoding.UTF8.GetString(body);
-                var evt = JsonSerializer.Deserialize<AnimalStatusChangedEvent>(json);
+                var routingKey = ea.RoutingKey;
+                object? evt = null;
+                if (routingKey == AnimalEventsConstants.RegisteredRoutingKey)
+                    evt = JsonSerializer.Deserialize<AnimalRegisteredEvent>(json);
+                else if (routingKey == AnimalEventsConstants.StatusChangedRoutingKey)
+                    evt = JsonSerializer.Deserialize<AnimalStatusChangedEvent>(json);
                 if (evt != null) _store.Add(evt);
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"EventEcho: Failed to process message: {ex.Message}");
+                _logger.LogWarning(ex, "Failed to process message");
             }
         };
         channel.BasicConsume(_settings.QueueName, autoAck: true, consumer: consumer);
