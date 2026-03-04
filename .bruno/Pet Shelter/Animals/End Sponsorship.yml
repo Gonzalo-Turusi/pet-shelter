@@ -5,13 +5,13 @@ info:
 
 http:
   method: PATCH
-  url: "{{baseUrl}}/animals/:animalId/sponsors/:sponsorId/end"
+  url: "{{baseUrl}}/petsregistry/animals/{{animalId}}/sponsors/{{sponsorId}}/end"
   params:
     - name: animalId
-      value: 46f86e9d-bd05-449d-96c1-516132ea590a
+      value: "{{animalId}}"
       type: path
     - name: sponsorId
-      value: 00000000-0000-0000-0000-000000000002
+      value: "00000000-0000-0000-0000-000000000002"
       type: path
   body:
     type: json
@@ -19,6 +19,9 @@ http:
       {
         "endedAt": "2025-02-22T12:00:00Z"
       }
+tests:
+  script:
+    - res.expect.status(200);
   auth: inherit
 
 settings:

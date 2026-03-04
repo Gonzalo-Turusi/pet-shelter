@@ -5,11 +5,15 @@ info:
 
 http:
   method: GET
-  url: "{{baseUrl}}/animals/:animalId"
+  url: "{{baseUrl}}/petsregistry/animals/{{animalId}}"
   params:
     - name: animalId
-      value: 46f86e9d-bd05-449d-96c1-516132ea590a
+      value: "{{animalId}}"
       type: path
+tests:
+  script:
+    - res.expect.status(200);
+    - res.expect.body("id").to.equal(bru.getEnvVar("animalId") || "46f86e9d-bd05-449d-96c1-516132ea590a");
   auth: inherit
 
 settings:

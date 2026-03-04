@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: "{{baseUrl}}/animals"
+  url: "{{baseUrl}}/petsregistry/animals"
   params:
     - name: skip
       value: "0"
@@ -14,7 +14,7 @@ http:
       value: "20"
       type: query
     - name: statusType
-      value: ""
+      value: "Shelter"
       type: query
     - name: species
       value: ""
@@ -22,6 +22,10 @@ http:
     - name: currentOwnerId
       value: ""
       type: query
+tests:
+  script:
+    - res.expect.status(200);
+    - res.expect.body("items").to.be.an("array");
   auth: inherit
 
 settings:

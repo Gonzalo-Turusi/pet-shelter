@@ -1,0 +1,21 @@
+# Run AFTER "Animals > Create Dog". Copy the "id" from that response into env variable "animalId", then run this.
+info:
+  name: Complete Adoption (manual - paste animalId in env)
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/shelteradoption/api/v1/adoptions/complete"
+  body:
+    type: json
+    data: |-
+      {
+        "animalId": "{{animalId}}",
+        "personId": "{{personId}}"
+      }
+tests:
+  script:
+    - res.expect.status(201);
+    - res.expect.body("id").to.be.a("string");
+    - res.expect.body("status").to.equal("Completed");

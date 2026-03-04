@@ -5,7 +5,7 @@ info:
 
 http:
   method: POST
-  url: "{{baseUrl}}/animals/bird"
+  url: "{{baseUrl}}/petsregistry/animals/bird"
   body:
     type: json
     data: |-
@@ -16,6 +16,10 @@ http:
         "description": "Parakeet",
         "cageRequirements": "Large cage with perches"
       }
+tests:
+  script:
+    - res.expect.status(201);
+    - res.expect.body("id").to.be.a("string");
   auth: inherit
 
 settings:

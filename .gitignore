@@ -3,6 +3,9 @@ bin/
 obj/
 out/
 
+# MongoDB playground (VS Code / Compass)
+*.mongodb.js
+
 # IDE
 .vs/
 *.user

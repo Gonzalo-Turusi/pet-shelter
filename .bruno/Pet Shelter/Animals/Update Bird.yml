@@ -5,10 +5,10 @@ info:
 
 http:
   method: PUT
-  url: "{{baseUrl}}/animals/:animalId/bird"
+  url: "{{baseUrl}}/petsregistry/animals/{{animalId}}/bird"
   params:
     - name: animalId
-      value: ""
+      value: "{{animalId}}"
       type: path
   body:
     type: json
@@ -20,6 +20,9 @@ http:
         "description": "Updated description",
         "cageRequirements": "Large cage with perches and toys"
       }
+tests:
+  script:
+    - res.expect.status(200);
   auth: inherit
 
 settings:

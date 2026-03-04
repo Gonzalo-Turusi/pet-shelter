@@ -5,10 +5,10 @@ info:
 
 http:
   method: PUT
-  url: "{{baseUrl}}/animals/:animalId/microchip"
+  url: "{{baseUrl}}/petsregistry/animals/{{animalId}}/microchip"
   params:
     - name: animalId
-      value: a741a591-55ae-4315-abe4-218e9b4970f6
+      value: "{{animalId}}"
       type: path
   body:
     type: json
@@ -18,6 +18,9 @@ http:
         "id": "982000123456789",
         "installedAt": "2024-06-01T10:00:00Z"
       }
+tests:
+  script:
+    - res.expect.status(200);
   auth: inherit
 
 settings:

@@ -5,7 +5,7 @@ info:
 
 http:
   method: POST
-  url: "{{baseUrl}}/animals/cat"
+  url: "{{baseUrl}}/petsregistry/animals/cat"
   body:
     type: json
     data: |-
@@ -17,6 +17,10 @@ http:
         "neutered": true,
         "indoorOnly": true
       }
+tests:
+  script:
+    - res.expect.status(201);
+    - res.expect.body("id").to.be.a("string");
   auth: inherit
 
 settings:

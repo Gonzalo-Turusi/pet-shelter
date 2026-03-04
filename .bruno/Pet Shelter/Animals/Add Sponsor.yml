@@ -5,10 +5,10 @@ info:
 
 http:
   method: POST
-  url: "{{baseUrl}}/animals/:animalId/sponsors"
+  url: "{{baseUrl}}/petsregistry/animals/{{animalId}}/sponsors"
   params:
     - name: animalId
-      value: 12d03301-d41e-40e2-96e7-01beda7dde5b
+      value: "{{animalId}}"
       type: path
   body:
     type: json
@@ -17,6 +17,9 @@ http:
         "sponsorId": "00000000-0000-0000-0000-000000000003",
         "startedAt": "2025-01-15T09:00:00Z"
       }
+tests:
+  script:
+    - res.expect.status(200);
   auth: inherit
 
 settings:

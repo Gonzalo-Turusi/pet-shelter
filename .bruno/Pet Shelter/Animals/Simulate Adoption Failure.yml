@@ -1,0 +1,17 @@
+info:
+  name: Simulate Adoption Failure
+  type: http
+  seq: 14
+
+http:
+  method: POST
+  url: "{{baseUrl}}/petsregistry/animals/test/simulate-adoption-failure"
+  body:
+    type: json
+    data: |-
+      {
+        "failCount": 2
+      }
+tests:
+  script:
+    - res.expect.status(200);

@@ -1,0 +1,32 @@
+info:
+  name: "1 - Create Dog"
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/petsregistry/animals/dog"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "E2E Max",
+        "breed": 1,
+        "birthDate": "2022-05-15",
+        "description": "Dog for E2E adoption flow",
+        "neutered": true,
+        "trainingLevel": 1
+      }
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.body && res.body.id) {
+          bru.setVar("animalId", res.body.id);
+        }
+tests:
+  script:
+    - res.expect.status(201);
+    - res.expect.body("id").to.be.a("string");
+    - bru.setVar("animalId", res.body.id);
+    - expect(bru.getVar("animalId")).to.equal(res.body.id);

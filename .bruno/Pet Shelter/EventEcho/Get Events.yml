@@ -5,7 +5,11 @@ info:
 
 http:
   method: GET
-  url: "{{eventEchoUrl}}/events"
+  url: "{{baseUrl}}/eventecho/events"
+tests:
+  script:
+    - res.expect.status(200);
+    - res.expect.body().to.be.an("array");
   auth: inherit
 
 settings:

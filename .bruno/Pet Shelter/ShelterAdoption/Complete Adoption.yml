@@ -1,0 +1,20 @@
+info:
+  name: Complete Adoption
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/shelteradoption/api/v1/adoptions/complete"
+  body:
+    type: json
+    data: |-
+      {
+        "animalId": "{{animalId}}",
+        "personId": "{{personId}}"
+      }
+tests:
+  script:
+    - res.expect.status(201);
+    - res.expect.body("id").to.be.a("string");
+    - res.expect.body("status").to.be.a("string");

@@ -5,10 +5,10 @@ info:
 
 http:
   method: PUT
-  url: "{{baseUrl}}/animals/:animalId/dog"
+  url: "{{baseUrl}}/petsregistry/animals/{{animalId}}/dog"
   params:
     - name: animalId
-      value: ""
+      value: "{{animalId}}"
       type: path
   body:
     type: json
@@ -19,8 +19,11 @@ http:
         "birthDate": "2022-05-15",
         "description": "Updated description",
         "neutered": true,
-        "trainingLevel": "Advanced"
+        "trainingLevel": 3
       }
+tests:
+  script:
+    - res.expect.status(200);
   auth: inherit
 
 settings:

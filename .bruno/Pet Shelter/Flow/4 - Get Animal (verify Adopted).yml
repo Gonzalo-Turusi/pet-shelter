@@ -1,0 +1,22 @@
+info:
+  name: "4 - Get Animal (verify Adopted)"
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{baseUrl}}/petsregistry/animals/{{animalId}}"
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        var animalId = bru.getVar("animalId");
+        var baseUrl = bru.getEnvVar("baseUrl") || "http://localhost:30880";
+        req.setUrl(baseUrl + "/petsregistry/animals/" + (animalId || ""));
+        req.setHeader("X-Debug-AnimalId", animalId != null && animalId !== "" ? animalId : "(empty)");
+tests:
+  script:
+    - res.expect.status(200);
+    - expect(bru.getVar("animalId")).to.equal(res.body.id);
+    - res.expect.body("status").to.exist;
+    - res.expect.body("status.type").to.equal("Adopted");

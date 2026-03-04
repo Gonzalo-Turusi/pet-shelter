@@ -1,0 +1,20 @@
+info:
+  name: Get Adoptables
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/shelteradoption/api/v1/adoptables"
+  params:
+    - name: skip
+      value: "0"
+      type: query
+    - name: take
+      value: "20"
+      type: query
+tests:
+  script:
+    - res.expect.status(200);
+    - res.expect.body("items").to.be.an("array");
+    - res.expect.body("total").to.be.a("number");

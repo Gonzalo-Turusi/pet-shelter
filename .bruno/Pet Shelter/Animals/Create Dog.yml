@@ -5,7 +5,7 @@ info:
 
 http:
   method: POST
-  url: "{{baseUrl}}/animals/dog"
+  url: "{{baseUrl}}/petsregistry/animals/dog"
   body:
     type: json
     data: |-
@@ -17,6 +17,11 @@ http:
         "neutered": true,
         "trainingLevel": 1
       }
+tests:
+  script:
+    - res.expect.status(201);
+    - res.expect.body("id").to.be.a("string");
+    - if (res.body && res.body.id) { bru.setVar("animalId", res.body.id); }
   auth: inherit
 
 settings:

@@ -1,0 +1,29 @@
+info:
+  name: "3 - Complete Adoption"
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/shelteradoption/api/v1/adoptions/complete"
+  body:
+    type: json
+    data: |-
+      {
+        "animalId": "{{animalId}}",
+        "personId": "{{personId}}"
+      }
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        var animalId = bru.getVar("animalId");
+        var personId = bru.getVar("personId") || bru.getEnvVar("personId") || "11111111-1111-1111-1111-111111111111";
+        req.setHeader("X-Debug-AnimalId", animalId != null && animalId !== "" ? animalId : "(empty)");
+        req.setHeader("X-Debug-PersonId", personId != null && personId !== "" ? personId : "(empty)");
+        req.setBody(JSON.stringify({ animalId: animalId || null, personId: personId }));
+tests:
+  script:
+    - res.expect.status(201);
+    - res.expect.body("id").to.be.a("string");
+    - res.expect.body("status").to.equal("Completed");
