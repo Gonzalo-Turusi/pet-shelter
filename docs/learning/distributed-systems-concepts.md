@@ -43,7 +43,6 @@ Applying the same operation multiple times has the same effect as applying it on
 ### Example (Pet Shelter)
 When processing `AdoptionCompleted`:
 ```csharp
-// In the handler
 if (await _processedEvents.Contains(eventId))
     return; // Already processed, skip
 await UpdateAnimalStatus(animalId, AdoptedStatus(...));
@@ -66,7 +65,6 @@ If a dependency fails repeatedly, stop calling it for a period to allow recovery
 
 ### Dead-Letter Queue (DLQ)
 Failed messages go to a DLQ for manual inspection instead of blocking the main queue.
-- Azure Service Bus: configure `MaxDeliveryCount`; excess messages go to DLQ
 
 ---
 
@@ -82,23 +80,8 @@ Break a workflow into steps. Each step has a **compensation** (undo) action. If 
 Adoption flow:
 1. ShelterAdoption: create adoption record
 2. PetsRegistry: update animal status
-3. Financial: record adoption fee
-
-If step 3 fails: compensate 2 (revert status), compensate 1 (cancel adoption). Complexity grows with the number of steps.
+3. If step 2 fails persistently: ShelterAdoption consumes AdoptionCompletedFailed and marks adoption as Reverted.
 
 ### When to use
-- Complex multi-service workflows
-- For Pet Shelter MVP, prefer simpler flows; add sagas when needed
-
----
-
-## Applied to Pet Shelter
-
-| Concept | Where we use it |
-|---------|-----------------|
-| Eventual consistency | All cross-context communication via events |
-| Idempotency | Event handlers (AdoptionCompleted, etc.) |
-| Retries | HTTP clients, messaging (Polly) |
-| Circuit breaker | Calls to Identity, Financial (future) |
-| DLQ | Azure Service Bus subscriptions |
-| Saga | Complex flows later (e.g., adoption + payment + registry update) |
+- Multi-service workflows with compensation
+- Pet Shelter: adoption flow is a choreographed saga (see [patterns.md](patterns.md))

@@ -42,7 +42,6 @@ Use a build stage to compile, then a smaller runtime stage to run the app. Reduc
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY ["PetsRegistry.Api/PetsRegistry.Api.csproj", "PetsRegistry.Api/"]
-COPY ["PetsRegistry.Application/PetsRegistry.Application.csproj", "PetsRegistry.Application/"]
 # ... copy all projects
 RUN dotnet restore
 COPY . .
@@ -68,7 +67,6 @@ Orchestrates multiple containers with a single command. Ideal for local developm
 **Example: MongoDB + PetsRegistry API**
 
 ```yaml
-version: '3.8'
 services:
   mongodb:
     image: mongo:7
@@ -76,8 +74,6 @@ services:
       - "27017:27017"
     volumes:
       - mongodb_data:/data/db
-    environment:
-      MONGO_INITDB_DATABASE: petsregistry
 
   petsregistry-api:
     build:
@@ -112,7 +108,7 @@ volumes:
 - Often: wrong `ENTRYPOINT`, missing env vars, or app crash on startup
 
 ### Data loss after restart
-- Use **named volumes** (as in the example) so MongoDB data persists across `docker-compose down` / `up`
+- Use **named volumes** so MongoDB data persists across `docker-compose down` / `up`
 
 ### Network: "Cannot connect to MongoDB"
 - From host: `localhost:27017`
