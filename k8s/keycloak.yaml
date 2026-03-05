@@ -1,0 +1,74 @@
+# Keycloak IdP. Acceso vía gateway: http://localhost:30880/keycloak/
+# Admin: usuario admin, contraseña admin. Crear realm "pet-shelter" y client para las APIs.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keycloak
+  namespace: pet-shelter
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: keycloak
+  template:
+    metadata:
+      labels:
+        app: keycloak
+    spec:
+      containers:
+      - name: keycloak
+        image: quay.io/keycloak/keycloak:25.0
+        imagePullPolicy: IfNotPresent
+        command: ["/opt/keycloak/bin/kc.sh", "start-dev"]
+        args: []
+        ports:
+        - containerPort: 8080
+        env:
+        - name: KEYCLOAK_ADMIN
+          value: "admin"
+        - name: KEYCLOAK_ADMIN_PASSWORD
+          value: "admin"
+        - name: KC_HTTP_PORT
+          value: "8080"
+        - name: KC_HOSTNAME_STRICT
+          value: "false"
+        # Cuando se accede por gateway en /keycloak/
+        - name: KC_HTTP_RELATIVE_PATH
+          value: "/keycloak"
+        - name: KC_PROXY
+          value: "edge"
+        # URL frontal con puerto para redirects y issuer (evita 404 al seguir redirects a puerto 80)
+        - name: KC_HOSTNAME
+          value: "http://localhost:30880/keycloak"
+        # Health en puerto principal 8080 (management puede no estar activo en start-dev)
+        - name: KC_HTTP_MANAGEMENT_HEALTH_ENABLED
+          value: "false"
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+        # tcpSocket: solo comprobar que el puerto 8080 escucha (Keycloak tarda en arrancar)
+        livenessProbe:
+          tcpSocket:
+            port: 8080
+          initialDelaySeconds: 120
+          periodSeconds: 30
+        readinessProbe:
+          tcpSocket:
+            port: 8080
+          initialDelaySeconds: 90
+          periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: keycloak
+  namespace: pet-shelter
+spec:
+  selector:
+    app: keycloak
+  ports:
+  - port: 8080
+    targetPort: 8080
+  type: ClusterIP

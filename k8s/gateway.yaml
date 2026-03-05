@@ -13,6 +13,7 @@ data:
       server {
         listen 8080;
         server_name _;
+        absolute_redirect off;
         # PetsRegistry: /petsregistry/* -> backend sin prefijo
         location /petsregistry/ {
           proxy_pass http://petsregistry-api/;
@@ -40,6 +41,108 @@ data:
           proxy_set_header X-Forwarded-Proto $scheme;
         }
         location = /eventecho { return 302 /eventecho/; }
+        # Identity
+        location /identity/ {
+          proxy_pass http://identity-api/;
+          proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto $scheme;
+        }
+        location = /identity { return 302 /identity/; }
+        # Keycloak (IdP). Path preservado para redirects y health. Puerto 8080 explícito (igual que Infisical).
+        location /keycloak/ {
+          proxy_pass http://keycloak:8080/keycloak/;
+          proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto $scheme;
+        }
+        location = /keycloak { return 302 /keycloak/; }
+        # Infisical status bajo prefijo legacy /infisical/
+        location /infisical/api/ {
+          proxy_pass http://infisical-backend:8080/api/;
+          proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto $scheme;
+        }
+        # UI real de Infisical está montada en raíz (/admin/*, /dashboard/*).
+        # Redirigimos /infisical/ para evitar "Oops, something went wrong".
+        location = /infisical { return 302 /admin/signup; }
+        location = /infisical/ { return 302 /admin/signup; }
+        # Infisical UI usa rutas absolutas (/assets, /runtime-ui-env.js, /infisical.ico)
+        # aunque se acceda por /infisical/, así que hay que proxyarlas también.
+        location /assets/ {
+          proxy_pass http://infisical-backend:8080/assets/;
+          proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto $scheme;
+        }
+        location = /runtime-ui-env.js {
+          proxy_pass http://infisical-backend:8080/runtime-ui-env.js;
+          proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto $scheme;
+        }
+        location = /infisical.ico {
+          proxy_pass http://infisical-backend:8080/infisical.ico;
+          proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto $scheme;
+        }
+        location = /favicon.ico {
+          proxy_pass http://infisical-backend:8080/infisical.ico;
+          proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto $scheme;
+        }
+        location /api/ {
+          proxy_pass http://infisical-backend:8080/api/;
+          proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto $scheme;
+        }
+        location /admin/ {
+          proxy_pass http://infisical-backend:8080/admin/;
+          proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto $scheme;
+        }
+        location /dashboard/ {
+          proxy_pass http://infisical-backend:8080/dashboard/;
+          proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto $scheme;
+        }
+        location /locales/ {
+          proxy_pass http://infisical-backend:8080/locales/;
+          proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto $scheme;
+        }
+        location /lotties/ {
+          proxy_pass http://infisical-backend:8080/lotties/;
+          proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto $scheme;
+        }
+        location /images/ {
+          proxy_pass http://infisical-backend:8080/images/;
+          proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto $scheme;
+        }
         location / { return 404; }
       }
     }
