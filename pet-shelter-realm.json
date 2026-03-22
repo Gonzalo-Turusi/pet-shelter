@@ -1,0 +1,50 @@
+{
+    "realm": "pet-shelter",
+    "enabled": true,
+    "registrationAllowed": false,
+    "loginWithEmailAllowed": true,
+    "duplicateEmailsAllowed": false,
+    "resetPasswordAllowed": true,
+    "editUsernameAllowed": false,
+    "sslRequired": "none",
+  
+    "clients": [
+      {
+        "clientId": "pet-shelter-api",
+        "name": "Pet Shelter API",
+        "enabled": true,
+        "protocol": "openid-connect",
+        "publicClient": true,
+        "standardFlowEnabled": true,
+        "directAccessGrantsEnabled": true,
+        "serviceAccountsEnabled": false,
+        "redirectUris": [
+          "*"
+        ],
+        "webOrigins": [
+          "*"
+        ],
+        "attributes": {
+          "post.logout.redirect.uris": "*"
+        }
+      }
+    ],
+  
+    "users": [
+      {
+        "username": "testuser",
+        "enabled": true,
+        "emailVerified": true,
+        "firstName": "Test",
+        "lastName": "User",
+        "email": "testuser@example.com",
+        "credentials": [
+          {
+            "type": "password",
+            "value": "Password123!",
+            "temporary": false
+          }
+        ]
+      }
+    ]
+  }

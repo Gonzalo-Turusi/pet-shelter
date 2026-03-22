@@ -30,3 +30,12 @@ Thumbs.db
 
 # Env (optional, uncomment if you don't want to commit .env)
 # .env
+
+# Debug / agent session logs
+debug-*.log
+
+# Local environment-specific appsettings
+**/appsettings.Development.json
+
+# Bruno environment files with sensitive data
+**/environments/*.yml

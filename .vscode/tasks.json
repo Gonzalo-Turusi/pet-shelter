@@ -41,17 +41,27 @@
             "label": "Deploy Pet Shelter (K8s)",
             "type": "shell",
             "command": "powershell -ExecutionPolicy Bypass -File ${workspaceFolder}/scripts/deploy.ps1",
-            "options": { "cwd": "${workspaceFolder}" },
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
             "group": "build",
-            "presentation": { "reveal": "always", "panel": "shared" }
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared"
+            }
         },
         {
             "label": "Terraform apply (K8s)",
             "type": "shell",
             "command": "terraform -chdir=terraform init -upgrade && terraform -chdir=terraform apply -auto-approve",
-            "options": { "cwd": "${workspaceFolder}" },
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
             "group": "build",
-            "presentation": { "reveal": "always", "panel": "shared" }
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared"
+            }
         }
     ]
 }

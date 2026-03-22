@@ -1,0 +1,14 @@
+﻿spec:
+  template:
+    spec:
+      containers:
+      - name: identity-api
+        env:
+        - name: ASPNETCORE_URLS
+          value: http://+:8080
+        - name: Authentication__JwtBearer__Authority
+          value: http://localhost:30880/keycloak/realms/pet-shelter
+        - name: Authentication__JwtBearer__RequireHttpsMetadata
+          value: "false"
+        - name: Authentication__JwtBearer__MetadataAddress
+          value: http://localhost:30880/keycloak/realms/pet-shelter/.well-known/openid_configuration

@@ -1,0 +1,24 @@
+info:
+  name: Get Keycloak Token
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{keycloakUrl}}/realms/{{realm}}/protocol/openid-connect/token"
+  auth: none
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |
+        const clientId = bru.getEnvVar('clientId');
+        const body = `grant_type=client_credentials&client_id=${clientId}&client_secret=UwUSivBdJCEvCRGB0jwSeyEjjq8r8iXK`;
+        req.setBody(body);
+        req.setHeader("Content-Type", "application/x-www-form-urlencoded");
+
+tests:
+  script:
+    - res.expect.status(200);
+    - bru.setEnvVar("accessToken", res.body.access_token);
+    - console.log("Token saved:", bru.getEnvVar("accessToken"));

@@ -1,0 +1,15 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: identity-api
+  namespace: pet-shelter
+spec:
+  template:
+    spec:
+      containers:
+      - name: api
+        env:
+        - name: Authentication__JwtBearer__Authority
+          value: http://keycloak.pet-shelter.svc.cluster.local:8080/realms/pet-shelter
+        - name: Authentication__JwtBearer__MetadataAddress
+          value: http://keycloak.pet-shelter.svc.cluster.local:8080/realms/pet-shelter/.well-known/openid_configuration

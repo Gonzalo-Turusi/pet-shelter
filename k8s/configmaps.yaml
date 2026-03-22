@@ -4,7 +4,7 @@ metadata:
   name: petsregistry-config
   namespace: pet-shelter
 data:
-  MongoDB__ConnectionString: "mongodb://mongodb-0.mongodb.pet-shelter.svc.cluster.local:27017/?replicaSet=rs0"
+  MongoDB__ConnectionString: "mongodb://mongodb-0.mongodb.pet-shelter.svc.cluster.local:27017/petsregistry?replicaSet=rs0"
   MongoDB__DatabaseName: "petsregistry"
   RabbitMQ__Host: "rabbitmq"
   RabbitMQ__Port: "5672"
@@ -24,7 +24,22 @@ metadata:
   name: shelteradoption-config
   namespace: pet-shelter
 data:
-  MongoDB__ConnectionString: "mongodb://mongodb-0.mongodb.pet-shelter.svc.cluster.local:27017/?replicaSet=rs0"
+  MongoDB__ConnectionString: "mongodb://mongodb-0.mongodb.pet-shelter.svc.cluster.local:27017/shelteradoption?replicaSet=rs0"
   MongoDB__DatabaseName: "shelteradoption"
   RabbitMQ__Host: "rabbitmq"
   RabbitMQ__Port: "5672"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: identity-config
+  namespace: pet-shelter
+data:
+  MongoDB__ConnectionString: "mongodb://mongodb-0.mongodb.pet-shelter.svc.cluster.local:27017/identity?replicaSet=rs0"
+  MongoDB__DatabaseName: "identity"
+  RabbitMQ__Host: "rabbitmq"
+  RabbitMQ__Port: "5672"
+  Authentication__JwtBearer__Authority: "http://keycloak.pet-shelter.svc.cluster.local:8080/realms/pet-shelter"
+  Authentication__JwtBearer__MetadataAddress: "http://keycloak.pet-shelter.svc.cluster.local:8080/realms/pet-shelter/.well-known/openid-configuration"
+  Authentication__JwtBearer__RequireHttpsMetadata: "false"
+  Authentication__JwtBearer__Audience: "account"

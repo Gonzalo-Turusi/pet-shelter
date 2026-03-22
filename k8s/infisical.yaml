@@ -1,0 +1,70 @@
+# Infisical backend (vault de secretos). Depende de infisical-postgres e infisical-redis.
+# Acceso vía gateway: http://localhost:30880/infisical/
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: infisical-backend
+  namespace: pet-shelter
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: infisical-backend
+  template:
+    metadata:
+      labels:
+        app: infisical-backend
+    spec:
+      containers:
+      - name: infisical
+        image: infisical/infisical:v0.151.0
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080
+        env:
+        - name: NODE_ENV
+          value: "production"
+        - name: DB_CONNECTION_URI
+          value: "postgresql://infisical:infisical@infisical-postgres:5432/infisical"
+        - name: REDIS_URL
+          value: "redis://infisical-redis:6379"
+        # Clave 32 bytes UTF-8 (AES-256). En prod: openssl rand -base64 32 y usar ROOT_ENCRYPTION_KEY.
+        - name: ENCRYPTION_KEY
+          value: "12345678901234567890123456789012"
+        - name: AUTH_SECRET
+          value: "dev-auth-secret-min-32-chars-for-infisical!!"
+        - name: BIND_ADDRESS
+          value: "0.0.0.0"
+        # startupProbe: evita que liveness mate el proceso durante migraciones iniciales.
+        startupProbe:
+          tcpSocket:
+            port: 8080
+          periodSeconds: 10
+          failureThreshold: 36
+        # tcpSocket: una vez iniciado, comprobamos que 8080 siga escuchando.
+        livenessProbe:
+          tcpSocket:
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 15
+        readinessProbe:
+          tcpSocket:
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: infisical-backend
+  namespace: pet-shelter
+spec:
+  selector:
+    app: infisical-backend
+  ports:
+  - port: 8080
+    targetPort: 8080
+  type: ClusterIP

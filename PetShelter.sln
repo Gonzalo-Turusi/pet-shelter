@@ -20,6 +20,14 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ShelterAdoption.Api", "Shel
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EventEcho.Api", "EventEcho\src\EventEcho.Api\EventEcho.Api.csproj", "{66666666-6666-6666-6666-666666666666}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Identity.Domain", "Identity\src\Identity.Domain\Identity.Domain.csproj", "{E1E1E1E1-E1E1-E1E1-E1E1-E1E1E1E1E1E1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Identity.Application", "Identity\src\Identity.Application\Identity.Application.csproj", "{E2E2E2E2-E2E2-E2E2-E2E2-E2E2E2E2E2E2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Identity.Infrastructure", "Identity\src\Identity.Infrastructure\Identity.Infrastructure.csproj", "{E3E3E3E3-E3E3-E3E3-E3E3-E3E3E3E3E3E3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Identity.Api", "Identity\src\Identity.Api\Identity.Api.csproj", "{E4E4E4E4-E4E4-E4E4-E4E4-E4E4E4E4E4E4}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -46,5 +54,13 @@ Global
 		{D4E5F6A7-B8C9-0123-DEF0-234567890123}.Release|Any CPU = Release|Any CPU
 		{66666666-6666-6666-6666-666666666666}.Debug|Any CPU = Debug|Any CPU
 		{66666666-6666-6666-6666-666666666666}.Release|Any CPU = Release|Any CPU
+		{E1E1E1E1-E1E1-E1E1-E1E1-E1E1E1E1E1E1}.Debug|Any CPU = Debug|Any CPU
+		{E1E1E1E1-E1E1-E1E1-E1E1-E1E1E1E1E1E1}.Release|Any CPU = Release|Any CPU
+		{E2E2E2E2-E2E2-E2E2-E2E2-E2E2E2E2E2E2}.Debug|Any CPU = Debug|Any CPU
+		{E2E2E2E2-E2E2-E2E2-E2E2-E2E2E2E2E2E2}.Release|Any CPU = Release|Any CPU
+		{E3E3E3E3-E3E3-E3E3-E3E3-E3E3E3E3E3E3}.Debug|Any CPU = Debug|Any CPU
+		{E3E3E3E3-E3E3-E3E3-E3E3-E3E3E3E3E3E3}.Release|Any CPU = Release|Any CPU
+		{E4E4E4E4-E4E4-E4E4-E4E4-E4E4E4E4E4E4}.Debug|Any CPU = Debug|Any CPU
+		{E4E4E4E4-E4E4-E4E4-E4E4-E4E4E4E4E4E4}.Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 EndGlobal
