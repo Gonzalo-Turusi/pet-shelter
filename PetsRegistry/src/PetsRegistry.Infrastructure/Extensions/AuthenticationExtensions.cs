@@ -40,19 +40,7 @@ public static class AuthenticationExtensions
                 };
             });
  
-        services.AddAuthorization(options =>
-        {
-            options.AddPolicy("ShelterStaff", policy =>
-                policy.RequireAssertion(context =>
-                {
-                    if (context.User.Identity?.IsAuthenticated != true)
-                        return false;
- 
-                    return context.User.HasClaim(c => 
-                        c.Type == "realm_access" && 
-                        c.Value.Contains("\"shelter-staff\""));
-                }));
-        });
+        services.AddKeycloakAuthorization();
  
         return services;
     }
