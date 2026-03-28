@@ -8,3 +8,8 @@ extensions:
     ignore:
       - node_modules
       - .git
+
+auth:
+  type: bearer
+  bearer:
+    token: "{{jwtToken}}"
