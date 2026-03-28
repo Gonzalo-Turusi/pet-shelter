@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Routing;
 using PetsRegistry.Application;
 
 namespace PetsRegistry.Api.Endpoints;

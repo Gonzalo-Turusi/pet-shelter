@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection;
+using PetsRegistry.Infrastructure.Authorization.Handlers;
+using PetsRegistry.Infrastructure.Authorization.Policies;
 
 namespace PetsRegistry.Infrastructure.Extensions;
 
@@ -7,17 +9,13 @@ public static class AuthorizationExtensions
 {
     public static IServiceCollection AddKeycloakAuthorization(this IServiceCollection services)
     {
-        services.AddAuthorizationBuilder()
-            .AddPolicy("ShelterStaff", policy =>
-                policy.RequireAssertion(context =>
-                {
-                    if (context.User.Identity?.IsAuthenticated != true)
-                        return false;
+        // Register the custom authorization handler
+        services.AddSingleton<IAuthorizationHandler, RealmAccessHandler>();
 
-                    return context.User.HasClaim(c => 
-                        c.Type == "realm_access" && 
-                        c.Value.Contains("\"shelter-staff\""));
-                }));
+        // Add authorization policies using the scalable policy builder
+        services.AddAuthorizationBuilder()
+            .AddRealmAccessPolicies()
+            .AddCustomPolicies();
 
         return services;
     }

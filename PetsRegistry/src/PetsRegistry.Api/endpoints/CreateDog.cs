@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Routing;
 using PetsRegistry.Api;
 using PetsRegistry.Application;
 using PetsRegistry.Application.Dto;
+using PetsRegistry.Infrastructure.Authorization.Policies;
 
 namespace PetsRegistry.Api.Endpoints;
 
@@ -22,7 +23,7 @@ public static class CreateDog
             var animal = await service.CreateDogAsync(request, ct);
             return Results.Created($"/animals/{animal.Id}", animal);
         })
-        .RequireAuthorization("ShelterStaff")
+        .RequireAuthorization(AuthorizationPolicies.ShelterStaff)
         .WithName("CreateDog");
         return routes;
     }
