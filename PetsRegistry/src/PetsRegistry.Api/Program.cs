@@ -6,6 +6,7 @@ using PetsRegistry.Api.Health;
 using PetsRegistry.Api.Validators;
 using PetsRegistry.Application;
 using PetsRegistry.Infrastructure;
+using PetsRegistry.Infrastructure.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -38,7 +39,7 @@ builder.Services.AddHostedService<PetsRegistry.Infrastructure.Messaging.Adoption
 // FluentValidation
 builder.Services.AddValidatorsFromAssemblyContaining<CreateDogRequestValidator>();
 
-// Health (custom MongoDB check to avoid AspNetCore.HealthChecks.MongoDb vs MongoDB.Driver 3.x conflict)
+// Health
 var rHost = builder.Configuration.GetValue<string>("RabbitMQ:Host") ?? "localhost";
 var rPort = builder.Configuration.GetValue<int>("RabbitMQ:Port", 5672);
 var rUser = builder.Configuration.GetValue<string>("RabbitMQ:UserName") ?? "guest";
@@ -47,6 +48,9 @@ var rabbitUri = $"amqp://{rUser}:{Uri.EscapeDataString(rPass ?? "")}@{rHost}:{rP
 builder.Services.AddHealthChecks()
     .AddCheck<MongoDbHealthCheck>("mongodb", tags: new[] { "ready" })
     .AddRabbitMQ(rabbitUri, name: "rabbitmq", tags: new[] { "ready" });
+
+// Authentication - Keycloak JWT
+builder.Services.AddKeycloakAuthentication(builder.Configuration);
 
 builder.Services.AddOpenApi();
 
@@ -58,6 +62,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapEndpoints();
 app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });

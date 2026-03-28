@@ -8,6 +8,8 @@ data:
   MongoDB__DatabaseName: "petsregistry"
   RabbitMQ__Host: "rabbitmq"
   RabbitMQ__Port: "5672"
+  Keycloak__Authority: "http://keycloak:8080/keycloak/realms/pet-shelter"
+  Keycloak__Issuer: "http://localhost:30880/keycloak/realms/pet-shelter"
 ---
 apiVersion: v1
 kind: ConfigMap

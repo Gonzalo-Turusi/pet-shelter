@@ -29,7 +29,8 @@ public static class ListAnimals
                 result.Take
             });
         })
-        .WithName("ListAnimals");
+        .WithName("ListAnimals")
+        .RequireAuthorization();
         return routes;
     }
 }

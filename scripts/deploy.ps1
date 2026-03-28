@@ -15,6 +15,7 @@ Write-Host "`n=== Applying Kubernetes manifests ===" -ForegroundColor Cyan
 kubectl apply -f k8s/namespace.yaml
 kubectl apply -f k8s/configmaps.yaml
 kubectl apply -f k8s/rabbitmq.yaml
+kubectl apply -f k8s/keycloak.yaml
 kubectl apply -f k8s/mongodb.yaml
 kubectl delete deployment mongodb -n pet-shelter --ignore-not-found=true
 Write-Host "Restarting MongoDB StatefulSet and waiting for ready..." -ForegroundColor Cyan

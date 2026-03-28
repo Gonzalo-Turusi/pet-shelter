@@ -1,4 +1,5 @@
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Routing;
 using PetsRegistry.Api;
 using PetsRegistry.Application;
@@ -21,6 +22,7 @@ public static class CreateDog
             var animal = await service.CreateDogAsync(request, ct);
             return Results.Created($"/animals/{animal.Id}", animal);
         })
+        .RequireAuthorization("ShelterStaff")
         .WithName("CreateDog");
         return routes;
     }
